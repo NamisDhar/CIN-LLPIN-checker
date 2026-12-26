@@ -67,7 +67,7 @@ describe('CIN validation', () => {
     const res = validateIdentifier('X17110MH1973PLC019786', 1, { currentYear: 2026 });
     expect(res.isValid).toBe(false);
     expect(res.errors[0].message).toBe(
-      "First character 'X' is invalid (expected 'L' for Listed or 'U' for Unlisted)",
+      "Starts with 'X' — a CIN must start with 'L' (Listed) or 'U' (Unlisted).",
     );
     expect(res.segments[0].status).toBe('invalid');
     expect(res.segments[1].status).toBe('valid');
@@ -77,7 +77,7 @@ describe('CIN validation', () => {
     const res = validateIdentifier('U17O10MH2018PTC123456', 1, { currentYear: 2026 });
     expect(res.isValid).toBe(false);
     expect(res.errors[0].message).toBe(
-      "Industry code '17O10' must contain only digits (characters 2–6)",
+      "Industry code '17O10' should only contain numbers (positions 2–6).",
     );
     expect(res.errors[0].hint).toContain("'O'");
   });
@@ -86,7 +86,7 @@ describe('CIN validation', () => {
     const res = validateIdentifier('U72900ZZ2020PTC123456', 1, { currentYear: 2026 });
     expect(res.isValid).toBe(false);
     expect(res.errors[0].message).toBe(
-      "State code 'ZZ' is not a recognized Indian ROC state code",
+      "'ZZ' is not a recognized Indian state code (positions 7–8).",
     );
   });
 
@@ -97,7 +97,7 @@ describe('CIN validation', () => {
 
     const old = validateIdentifier('U62099KA1849PTC412345', 1, { currentYear: 2026 });
     expect(old.isValid).toBe(false);
-    expect(old.errors[0].message).toContain('earlier than 1850');
+    expect(old.errors[0].message).toContain('too early');
 
     const boundaryLow = validateIdentifier('U62099KA1850PTC412345', 1, { currentYear: 2026 });
     expect(boundaryLow.isValid).toBe(true);
@@ -116,7 +116,7 @@ describe('CIN validation', () => {
   it('flags non-digit registration number', () => {
     const res = validateIdentifier('U72900MH2020PTC12O456', 1, { currentYear: 2026 });
     expect(res.isValid).toBe(false);
-    expect(res.errors[0].field).toBe('Registration No');
+    expect(res.errors[0].field).toBe('Reg No');
     expect(res.segments[5].status).toBe('invalid');
   });
 });
@@ -136,7 +136,7 @@ describe('LLPIN validation', () => {
     expect(res.kind).toBe('LLPIN');
     expect(res.suggestedFix).toBe('AAA-1234');
     expect(res.errors[0].message).toBe(
-      'LLPIN requires a hyphen after the first 3 letters, e.g., AAA-1234',
+      "Missing hyphen: write this LLPIN as AAA-1234 (add '-' after the first 3 letters).",
     );
     expect(res.segments[1].status).toBe('missing');
   });
@@ -159,11 +159,11 @@ describe('LLPIN validation', () => {
 });
 
 describe('Length errors, blank lines, and duplicates', () => {
-  it('reports exact length mismatch', () => {
+  it('reports plain-English length mismatch', () => {
     const res = validateIdentifier('U72900DL2019PTC34567');
     expect(res.isValid).toBe(false);
     expect(res.errors[0].message).toBe(
-      'Length is 20 characters (expected 21 for CIN or 8 for LLPIN)',
+      'Too short: 20 characters entered, a CIN must be 21.',
     );
   });
 

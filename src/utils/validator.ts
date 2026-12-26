@@ -227,18 +227,24 @@ function validateCin(
   const listingDecoded = LISTING_STATUS_MAP[listingChar];
   let listingError: string | undefined;
   if (!listingDecoded) {
-    listingError = `First character '${listingChar}' is invalid (expected 'L' for Listed or 'U' for Unlisted)`;
-    errors.push({ field: 'Listing Status', message: listingError });
+    listingError = `Starts with '${listingChar}' — a CIN must start with 'L' (Listed) or 'U' (Unlisted).`;
+    errors.push({
+      field: 'Listing',
+      message: listingError,
+      hint: "Change the first letter to 'L' if the company is listed on a stock exchange, or 'U' if unlisted.",
+    });
   }
 
   // 2. Industry / NIC Code (chars 2-6)
   let industryError: string | undefined;
   if (!ONLY_DIGITS_RE.test(industryCode)) {
-    industryError = `Industry code '${industryCode}' must contain only digits (characters 2–6)`;
+    industryError = `Industry code '${industryCode}' should only contain numbers (positions 2–6).`;
     errors.push({
-      field: 'Industry Code',
+      field: 'Industry',
       message: industryError,
-      hint: buildLookalikeHint(industryCode),
+      hint:
+        buildLookalikeHint(industryCode) ??
+        'Replace any letters or symbols in positions 2–6 with the 5-digit NIC code.',
     });
   }
 
@@ -246,31 +252,49 @@ function validateCin(
   const stateDecoded = STATE_CODE_MAP[stateCode];
   let stateError: string | undefined;
   if (!ONLY_LETTERS_RE.test(stateCode)) {
-    stateError = `State code '${stateCode}' must be 2 uppercase letters (characters 7–8)`;
-    errors.push({ field: 'State Code', message: stateError });
+    stateError = `State code '${stateCode}' should be 2 letters (positions 7–8).`;
+    errors.push({
+      field: 'State',
+      message: stateError,
+      hint: 'Use a valid 2-letter Indian state code such as MH, DL, KA, TN, or GJ.',
+    });
   } else if (!stateDecoded) {
-    stateError = `State code '${stateCode}' is not a recognized Indian ROC state code`;
-    errors.push({ field: 'State Code', message: stateError });
+    stateError = `'${stateCode}' is not a recognized Indian state code (positions 7–8).`;
+    errors.push({
+      field: 'State',
+      message: stateError,
+      hint: `Replace '${stateCode}' with a valid 2-letter Indian state code such as MH, DL, KA, TN, or GJ.`,
+    });
   }
 
   // 4. Year of Incorporation (chars 9-12)
   let yearError: string | undefined;
   let parsedYear: number | undefined;
   if (!ONLY_DIGITS_RE.test(yearStr)) {
-    yearError = `Incorporation year '${yearStr}' must contain only 4 digits (characters 9–12)`;
+    yearError = `Year '${yearStr}' should be 4 numbers (positions 9–12).`;
     errors.push({
       field: 'Year',
       message: yearError,
-      hint: buildLookalikeHint(yearStr),
+      hint:
+        buildLookalikeHint(yearStr) ??
+        `Enter the 4-digit year the company was incorporated (between ${MIN_INCORPORATION_YEAR} and ${currentYear}).`,
     });
   } else {
     parsedYear = Number(yearStr);
     if (parsedYear > currentYear) {
-      yearError = `Incorporation year '${yearStr}' cannot be in the future (max ${currentYear})`;
-      errors.push({ field: 'Year', message: yearError });
+      yearError = `Year '${yearStr}' cannot be in the future — it must be ${currentYear} or earlier.`;
+      errors.push({
+        field: 'Year',
+        message: yearError,
+        hint: `Check positions 9–12 and enter a year between ${MIN_INCORPORATION_YEAR} and ${currentYear}.`,
+      });
     } else if (parsedYear < MIN_INCORPORATION_YEAR) {
-      yearError = `Incorporation year '${yearStr}' is earlier than ${MIN_INCORPORATION_YEAR} (valid range: ${MIN_INCORPORATION_YEAR}–${currentYear})`;
-      errors.push({ field: 'Year', message: yearError });
+      yearError = `Year '${yearStr}' is too early — Indian company records start from ${MIN_INCORPORATION_YEAR}.`;
+      errors.push({
+        field: 'Year',
+        message: yearError,
+        hint: `Check positions 9–12 and enter a year between ${MIN_INCORPORATION_YEAR} and ${currentYear}.`,
+      });
     }
   }
 
@@ -278,25 +302,31 @@ function validateCin(
   const typeDecoded = COMPANY_TYPE_MAP[typeCode];
   let typeError: string | undefined;
   if (!ONLY_LETTERS_RE.test(typeCode)) {
-    typeError = `Company type code '${typeCode}' must be 3 uppercase letters (characters 13–15)`;
-    errors.push({ field: 'Company Type', message: typeError });
+    typeError = `Company type '${typeCode}' should be 3 letters (positions 13–15).`;
+    errors.push({
+      field: 'Type',
+      message: typeError,
+      hint: 'Use a valid 3-letter MCA code such as PTC, PLC, OPC, NPL, GOI, or FTC.',
+    });
   } else if (!typeDecoded) {
     typeError = `Unrecognized company type code: ${typeCode}`;
     errors.push({
-      field: 'Company Type',
+      field: 'Type',
       message: typeError,
-      hint: 'Expected a standard MCA code such as PTC, PLC, OPC, GOI, SGC, FTC, NPL, ULT, FLC, GAP, GAT, ULL, or UPL.',
+      hint: `Replace '${typeCode}' with a valid MCA code such as PTC, PLC, OPC, GOI, SGC, FTC, or NPL.`,
     });
   }
 
   // 6. Registration Number (chars 16-21)
   let regError: string | undefined;
   if (!ONLY_DIGITS_RE.test(regNo)) {
-    regError = `Registration number '${regNo}' must contain only 6 digits (characters 16–21)`;
+    regError = `Registration number '${regNo}' should only contain 6 numbers (positions 16–21).`;
     errors.push({
-      field: 'Registration No',
+      field: 'Reg No',
       message: regError,
-      hint: buildLookalikeHint(regNo),
+      hint:
+        buildLookalikeHint(regNo) ??
+        'Replace any letters or symbols in the last 6 digits with numbers (0–9).',
     });
   }
 
@@ -394,23 +424,33 @@ function validateLlpinWithSeparator(
 
   let prefixError: string | undefined;
   if (!ONLY_LETTERS_RE.test(prefix)) {
-    prefixError = `LLPIN prefix '${prefix}' must contain only 3 uppercase letters (characters 1–3)`;
-    errors.push({ field: 'Prefix', message: prefixError });
+    prefixError = `The first 3 characters '${prefix}' should only be letters (A–Z).`;
+    errors.push({
+      field: 'Prefix',
+      message: prefixError,
+      hint: 'Replace any numbers or symbols in the first 3 positions with letters.',
+    });
   }
 
   let sepError: string | undefined;
   if (sep !== '-') {
-    sepError = `Invalid separator '${sep}' at position 4 (expected a hyphen '-', e.g., ${prefix}-${seq})`;
-    errors.push({ field: 'Separator', message: sepError });
+    sepError = `Wrong symbol '${sep}' after '${prefix}' — an LLPIN needs a hyphen '-' here (like ${prefix}-${seq}).`;
+    errors.push({
+      field: 'Hyphen',
+      message: sepError,
+      hint: `Change '${sep}' to a hyphen '-' so it reads ${prefix}-${seq}.`,
+    });
   }
 
   let seqError: string | undefined;
   if (!ONLY_DIGITS_RE.test(seq)) {
-    seqError = `LLPIN number '${seq}' must contain only 4 digits (characters 5–8)`;
+    seqError = `The last 4 characters '${seq}' should only be numbers (0–9).`;
     errors.push({
       field: 'Number',
       message: seqError,
-      hint: buildLookalikeHint(seq),
+      hint:
+        buildLookalikeHint(seq) ??
+        'Replace any letters or symbols in the last 4 positions with numbers.',
     });
   }
 
@@ -493,7 +533,7 @@ export function validateIdentifier(
       };
     }
 
-    const message = `LLPIN requires a hyphen after the first 3 letters, e.g., ${formatted}`;
+    const message = `Missing hyphen: write this LLPIN as ${formatted} (add '-' after the first 3 letters).`;
     return {
       id,
       lineNumber,
@@ -510,15 +550,15 @@ export function validateIdentifier(
           value: missingHyphenMatch[1],
           range: '1–3',
           status: 'valid',
-          decoded: 'Alphabetic Series',
+          decoded: '3 Letters',
         },
         {
           key: 'separator',
           label: 'Missing',
-          value: '∅',
+          value: '-',
           range: '4',
           status: 'missing',
-          error: 'Missing hyphen (-)',
+          error: 'Add a hyphen (-) here',
         },
         {
           key: 'sequence',
@@ -526,14 +566,14 @@ export function validateIdentifier(
           value: missingHyphenMatch[2],
           range: '4–7',
           status: 'valid',
-          decoded: `Seq. ${missingHyphenMatch[2]}`,
+          decoded: `4 Digits`,
         },
       ],
       errors: [
         {
-          field: 'Format',
+          field: 'Hyphen',
           message,
-          hint: 'Standard MCA LLPIN format is 3 uppercase letters, a hyphen, and 4 digits (AAA-1234).',
+          hint: 'Click the Fix button above or turn on Auto-format LLPIN hyphens below the input box.',
         },
       ],
     };
@@ -625,23 +665,41 @@ export function validateIdentifier(
   const compact = upper.replace(/\s+/g, '');
   const hasInternalSpaces = /\s/.test(upper);
 
+  const len = upper.length;
+  let lengthMessage: string;
+  let lengthHint: string;
+
+  if (len === 20) {
+    lengthMessage = 'Too short: 20 characters entered, a CIN must be 21.';
+    lengthHint = 'Check if one digit is missing from the industry code or registration number.';
+  } else if (len === 22) {
+    lengthMessage = 'Too long: 22 characters entered, a CIN must be 21.';
+    lengthHint = 'Remove one extra digit, letter, or stray hyphen.';
+  } else if (len < LLPIN_LENGTH) {
+    lengthMessage = `Too short: ${len} ${len === 1 ? 'character' : 'characters'} entered — an LLPIN must be 8 (like AAA-1234) and a CIN must be 21.`;
+    lengthHint = 'Paste the full 8-character LLPIN or 21-character CIN from your certificate.';
+  } else if (len > LLPIN_LENGTH && len < CIN_LENGTH) {
+    lengthMessage = `Wrong length: ${len} characters entered — an LLPIN must be 8 (like AAA-1234) and a CIN must be 21.`;
+    lengthHint = hasInternalSpaces
+      ? 'Remove the extra spaces inside this number and try again.'
+      : 'Check for missing or extra characters before re-checking.';
+  } else {
+    lengthMessage = `Too long: ${len} characters entered — a CIN must be 21 and an LLPIN must be 8.`;
+    lengthHint = hasInternalSpaces
+      ? 'Remove the extra spaces inside this number and try again.'
+      : 'Make sure only one code is pasted on each line.';
+  }
+
   errors.push({
     field: 'Length',
-    message: `Length is ${upper.length} ${upper.length === 1 ? 'character' : 'characters'} (expected ${CIN_LENGTH} for CIN or ${LLPIN_LENGTH} for LLPIN)`,
-    hint:
-      upper.length === 20
-        ? 'Missing 1 character for a 21-character CIN — check the 5-digit industry code or 6-digit registration number.'
-        : upper.length === 22
-          ? 'Contains 1 extra character for a 21-character CIN — check for a stray digit, letter, or hyphen.'
-          : hasInternalSpaces
-            ? 'Remove spaces inside the identifier and re-check.'
-            : 'CIN format: L/U + 5 digits + 2-letter state + 4-digit year + 3-letter type + 6 digits. LLPIN format: AAA-1234.',
+    message: lengthMessage,
+    hint: lengthHint,
   });
 
   if (hasInternalSpaces) {
     errors.push({
-      field: 'Whitespace',
-      message: 'Input contains internal spaces between characters',
+      field: 'Spaces',
+      message: 'Extra spaces found inside this number — remove spaces so it reads as one code.',
     });
   }
 

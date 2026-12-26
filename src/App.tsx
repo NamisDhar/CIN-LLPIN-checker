@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  CheckCircle2,
   Copy,
   Download,
   ExternalLink,
@@ -11,9 +12,11 @@ import {
   Share2,
   Trash2,
   X,
+  XCircle,
 } from 'lucide-react';
 import { Header } from './components/Header';
 import { SummaryMetrics, type FilterType } from './components/SummaryMetrics';
+import { QuickFormatGuide } from './components/QuickFormatGuide';
 import { ResultCard } from './components/ResultCard';
 import { ResultTable } from './components/ResultTable';
 import { EmptyState } from './components/EmptyState';
@@ -95,6 +98,7 @@ export default function App() {
   const [copiedSummary, setCopiedSummary] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[language];
 
   const deferredInput = useDeferredValue(inputText);
@@ -124,6 +128,17 @@ export default function App() {
   );
 
   const hasMore = filteredResults.length > visibleLimit;
+
+  const handleCheckNumbers = () => {
+    if (!inputText.trim()) {
+      textareaRef.current?.focus();
+      return;
+    }
+    setActiveFilter('all');
+    setSearchQuery('');
+    setVisibleLimit(PAGE_SIZE);
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const handleLoadSample = (sample: string) => {
     setInputText(sample);
@@ -201,45 +216,36 @@ export default function App() {
         onJumpToReference={handleJumpToReference}
       />
 
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-        {/* Crisp Hero */}
-        <div className="mb-6 flex flex-col justify-between gap-2 sm:mb-7 sm:flex-row sm:items-end">
-          <div>
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#DBEAFE] bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-medium text-[#1E3A8A]">
-              <span>{t.indiaTag}</span>
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-[32px]">
-              {t.heroTitle}
-            </h1>
-            <p className="mt-1.5 max-w-3xl text-sm text-[#475569] sm:text-[15px]">
-              {t.heroSubtitle}
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5 text-xs text-[#64748B] sm:hidden">
-            <Lock className="h-3.5 w-3.5 text-[#059669]" />
-            <span>{t.mobilePrivacy}</span>
-          </div>
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+        {/* Clean above-the-fold Hero: Headline + crisp one-line explanation */}
+        <div className="mb-5 sm:mb-6">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-[32px]">
+            {t.heroTitle}
+          </h1>
+          <p className="mt-1.5 text-sm leading-relaxed text-[#334155] sm:text-base">
+            {t.heroSubtitle}
+          </p>
         </div>
 
-        {/* Input Card — immediately above the fold */}
-        <section className="mb-6 overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-shadow focus-within:border-[#1E3A8A] focus-within:ring-2 focus-within:ring-[#1E3A8A]/10">
+        {/* Input Card with primary "Check Numbers" button — immediately visible above the fold */}
+        <section className="mb-4 overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-shadow focus-within:border-[#1E3A8A] focus-within:ring-2 focus-within:ring-[#1E3A8A]/10">
           {/* Top toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 sm:px-5">
             <div className="flex items-center gap-2.5">
               <label
                 htmlFor="identifier-input"
-                className="text-xs font-semibold tracking-wide text-[#334155] uppercase"
+                className="text-sm font-semibold text-[#0F172A]"
               >
                 {t.inputLabel}
               </label>
               {nonEmptyLines > 0 && (
-                <span className="font-mono-code rounded-full bg-[#E2E8F0]/80 px-2 py-0.5 text-[11px] font-medium text-[#334155]">
+                <span className="rounded-full bg-[#E2E8F0] px-2.5 py-0.5 text-xs font-semibold text-[#1E293B] tabular-nums">
                   {nonEmptyLines.toLocaleString('en-IN')}{' '}
                   {nonEmptyLines === 1 ? t.entrySingular : t.entryPlural}
                 </span>
               )}
               {isPending && (
-                <span className="text-[11px] font-medium text-[#1E3A8A]">{t.validating}</span>
+                <span className="text-xs font-medium text-[#1E3A8A]">{t.validating}</span>
               )}
             </div>
 
@@ -247,22 +253,21 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleLoadSample(MIXED_SAMPLE_LIST)}
-                className="cursor-pointer rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#334155] transition-colors hover:border-[#1E3A8A]/40 hover:text-[#1E3A8A]"
+                className="cursor-pointer rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#1E293B] transition-colors hover:border-[#1E3A8A] hover:text-[#1E3A8A]"
               >
                 {t.loadMixed}
               </button>
               <button
                 type="button"
                 onClick={() => handleLoadSample(ERRORS_DEMO_LIST)}
-                className="cursor-pointer rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#334155] transition-colors hover:border-[#DC2626]/40 hover:text-[#DC2626]"
+                className="cursor-pointer rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#1E293B] transition-colors hover:border-[#DC2626] hover:text-[#B91C1C]"
               >
                 {t.loadErrors}
               </button>
               <button
                 type="button"
                 onClick={() => handleLoadSample(LARGE_BATCH_SAMPLE)}
-                className="hidden cursor-pointer rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#334155] transition-colors hover:border-[#1E3A8A]/40 hover:text-[#1E3A8A] sm:inline-block"
-                title="Load 120 sample entries to test batch filtering & CSV export"
+                className="hidden cursor-pointer rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#1E293B] transition-colors hover:border-[#1E3A8A] hover:text-[#1E3A8A] sm:inline-block"
               >
                 {t.loadBatch}
               </button>
@@ -270,7 +275,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#64748B] transition-colors hover:bg-[#FEF2F2] hover:text-[#DC2626]"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#475569] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
                   title="Clear input"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -280,44 +285,66 @@ export default function App() {
             </div>
           </div>
 
-          {/* Textarea */}
+          {/* Monospace textarea strictly for CIN / LLPIN codes */}
           <textarea
             ref={textareaRef}
             id="identifier-input"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            rows={5}
+            onKeyDown={(e) => {
+              if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                handleCheckNumbers();
+              }
+            }}
+            rows={4}
             spellCheck={false}
             autoComplete="off"
             placeholder={'L17110MH1973PLC019786\nU72900DL2019PTC345678\nAAA-1234'}
-            className="font-mono-code thin-scroll block w-full resize-y border-0 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none sm:px-5 sm:text-[15px]"
+            className="font-mono-code thin-scroll block w-full resize-y border-0 bg-white px-4 py-3.5 text-[15px] leading-relaxed text-[#0F172A] placeholder:text-[#64748B] focus:outline-none sm:px-5 sm:text-base"
           />
 
-          {/* Bottom options & privacy bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] bg-[#F8FAFC]/60 px-4 py-2.5 sm:px-5">
-            <label
-              className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#475569] select-none"
-              title="Off by default so missing hyphens in LLPINs (e.g., AAA1234) are caught strictly."
-            >
-              <input
-                type="checkbox"
-                checked={autoFormatLlpin}
-                onChange={(e) => setAutoFormatLlpin(e.target.checked)}
-                className="h-3.5 w-3.5 cursor-pointer rounded border-[#CBD5E1] accent-[#1E3A8A]"
-              />
-              <span>
-                {t.autoFormatLabel} <span className="text-[#94A3B8]">{t.autoFormatHint}</span>
+          {/* Primary Action & Options Bar — stays visible above the fold on mobile & laptop */}
+          <div className="flex flex-col-reverse gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC]/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+              <label
+                className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#334155] select-none"
+                title="Off by default so missing hyphens in LLPINs are flagged clearly."
+              >
+                <input
+                  type="checkbox"
+                  checked={autoFormatLlpin}
+                  onChange={(e) => setAutoFormatLlpin(e.target.checked)}
+                  className="h-4 w-4 cursor-pointer rounded border-[#94A3B8] accent-[#1E3A8A]"
+                />
+                <span>
+                  {t.autoFormatLabel}{' '}
+                  <span className="font-mono-code text-xs text-[#475569]">{t.autoFormatHint}</span>
+                </span>
+              </label>
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#475569]">
+                <Lock className="h-3.5 w-3.5 shrink-0 text-[#059669]" />
+                <span className="sm:hidden">{t.mobilePrivacy}</span>
+                <span className="hidden sm:inline">{t.desktopPrivacy}</span>
               </span>
-            </label>
+            </div>
 
-            <span className="hidden items-center gap-1.5 text-[11px] text-[#64748B] sm:inline-flex">
-              <Lock className="h-3 w-3 text-[#059669]" />
-              {t.desktopPrivacy}
-            </span>
+            <button
+              type="button"
+              onClick={handleCheckNumbers}
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1D4ED8] focus:ring-2 focus:ring-[#1E3A8A]/30 focus:outline-none sm:w-auto"
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              <span>{t.checkNumbers}</span>
+            </button>
           </div>
         </section>
 
-        {/* Results or Empty State */}
+        {/* Subtle collapsible quick format reference */}
+        <div className="mb-6">
+          <QuickFormatGuide language={language} />
+        </div>
+
+        {/* Results or Friendly Empty State */}
         {allResults.length === 0 ? (
           <EmptyState
             language={language}
@@ -325,7 +352,34 @@ export default function App() {
             onLoadErrors={() => handleLoadSample(ERRORS_DEMO_LIST)}
           />
         ) : (
-          <div className="space-y-5">
+          <div ref={resultsRef} className="scroll-mt-20 space-y-5">
+            {/* Compact sticky summary bar for large batches (10+ entries) */}
+            {summary.total >= 10 && (
+              <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CBD5E1] bg-white/95 px-4 py-2.5 text-sm shadow-xs backdrop-blur-sm sm:px-5">
+                <div className="flex flex-wrap items-center gap-3 tabular-nums sm:gap-5">
+                  <span className="font-semibold text-[#0F172A]">
+                    Total: {summary.total.toLocaleString('en-IN')}
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#047857]">
+                    <CheckCircle2 className="h-4 w-4" />
+                    Valid: {summary.valid.toLocaleString('en-IN')}
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#B91C1C]">
+                    <XCircle className="h-4 w-4" />
+                    Invalid: {summary.invalid.toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => downloadCsv(filteredResults)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1E3A8A] transition-colors hover:bg-[#DBEAFE]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>{t.exportCsv}</span>
+                </button>
+              </div>
+            )}
+
             <SummaryMetrics
               summary={summary}
               activeFilter={activeFilter}
@@ -334,7 +388,7 @@ export default function App() {
             />
 
             {/* Filter, Search, View & Export Toolbar */}
-            <div className="flex flex-col gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3 sm:p-3.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-3 rounded-xl border border-[#CBD5E1] bg-white p-3.5 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
               {/* Filter Pills */}
               <div
                 className="thin-scroll flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:pb-0"
@@ -350,16 +404,16 @@ export default function App() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => handleFilterChange(tab.key)}
-                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                         active
                           ? 'bg-[#1E3A8A] text-white'
-                          : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0F172A]'
+                          : 'bg-[#F1F5F9] text-[#334155] hover:bg-[#E2E8F0] hover:text-[#0F172A]'
                       }`}
                     >
                       <span>{tab.label}</span>
                       <span
-                        className={`font-mono-code rounded-full px-1.5 py-0.5 text-[11px] leading-none ${
-                          active ? 'bg-white/20 text-white' : 'bg-white text-[#64748B]'
+                        className={`rounded-full px-1.5 py-0.5 text-xs leading-none tabular-nums ${
+                          active ? 'bg-white/20 text-white' : 'bg-white text-[#334155]'
                         }`}
                       >
                         {tab.count}
@@ -369,45 +423,44 @@ export default function App() {
                 })}
               </div>
 
-              {/* Search + View Toggle + Export */}
+              {/* Search + View Toggle + Actions */}
               <div className="flex flex-wrap items-center gap-2">
-                <div className="relative min-w-[175px] flex-1 sm:flex-initial">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94A3B8]" />
+                <div className="relative min-w-[180px] flex-1 sm:flex-initial">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => handleSearchChange(e.target.value)}
                     placeholder={t.searchPlaceholder}
                     aria-label="Search validation results"
-                    className="h-8 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] pl-8 pr-7 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1E3A8A] focus:bg-white focus:outline-none sm:w-52"
+                    className="h-9 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] pl-9 pr-8 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#1E3A8A] focus:bg-white focus:outline-none sm:w-56"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => handleSearchChange('')}
                       aria-label="Clear search"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-[#94A3B8] hover:text-[#475569]"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-[#64748B] hover:text-[#0F172A]"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-4 w-4" />
                     </button>
                   )}
                 </div>
 
                 {/* View Mode Toggle */}
                 <div
-                  className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5"
+                  className="inline-flex rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-0.5"
                   role="group"
                   aria-label="View mode"
                 >
                   <button
                     type="button"
                     onClick={() => setViewMode('cards')}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                       viewMode === 'cards'
                         ? 'bg-white text-[#0F172A] shadow-xs'
-                        : 'text-[#64748B] hover:text-[#0F172A]'
+                        : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
-                    title="Card view with visual segment breakdown"
                   >
                     <LayoutGrid className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">{t.cardsView}</span>
@@ -415,12 +468,11 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setViewMode('table')}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                       viewMode === 'table'
                         ? 'bg-white text-[#0F172A] shadow-xs'
-                        : 'text-[#64748B] hover:text-[#0F172A]'
+                        : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
-                    title="Compact table view for large batches"
                   >
                     <List className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">{t.tableView}</span>
@@ -431,8 +483,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleCopyValidCodes}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-2.5 text-xs font-medium text-[#334155] transition-colors hover:bg-[#F8FAFC]"
-                    title="Copy all valid normalized codes"
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#334155] transition-colors hover:bg-[#F8FAFC]"
                   >
                     {copiedValid ? (
                       <>
@@ -451,7 +502,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleCopySummary}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-2.5 text-xs font-medium text-[#334155] transition-colors hover:bg-[#F8FAFC]"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#334155] transition-colors hover:bg-[#F8FAFC]"
                   title="Copy a WhatsApp / email-ready summary with IST date"
                 >
                   {copiedSummary ? (
@@ -470,8 +521,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => downloadCsv(filteredResults)}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#1E3A8A] px-3 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8]"
-                  title="Download currently filtered results as CSV"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#1E3A8A] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>{t.exportCsv}</span>
@@ -481,36 +531,36 @@ export default function App() {
 
             {/* Filtered count subtitle */}
             {(activeFilter !== 'all' || searchQuery.trim() !== '') && (
-              <p className="text-xs text-[#64748B]">
-                Showing <strong className="font-mono-code text-[#0F172A]">{filteredResults.length}</strong> of{' '}
-                <strong className="font-mono-code text-[#0F172A]">{summary.total}</strong> entries
+              <p className="text-sm text-[#475569]">
+                Showing <strong className="text-[#0F172A] tabular-nums">{filteredResults.length}</strong> of{' '}
+                <strong className="text-[#0F172A] tabular-nums">{summary.total}</strong> numbers
                 {searchQuery.trim() && (
                   <>
                     {' '}
-                    matching <span className="font-medium text-[#0F172A]">“{searchQuery.trim()}”</span>
+                    matching <span className="font-semibold text-[#0F172A]">“{searchQuery.trim()}”</span>
                   </>
                 )}
               </p>
             )}
 
-            {/* Results List */}
+            {/* Results List with generous spacing */}
             {filteredResults.length === 0 ? (
-              <div className="rounded-xl border border-[#E2E8F0] bg-white px-6 py-10 text-center">
-                <p className="text-sm font-medium text-[#0F172A]">{t.noMatchesTitle}</p>
-                <p className="mt-1 text-xs text-[#64748B]">{t.noMatchesBody}</p>
+              <div className="rounded-xl border border-[#CBD5E1] bg-white px-6 py-10 text-center">
+                <p className="text-base font-semibold text-[#0F172A]">{t.noMatchesTitle}</p>
+                <p className="mt-1.5 text-sm text-[#475569]">{t.noMatchesBody}</p>
                 <button
                   type="button"
                   onClick={() => {
                     setActiveFilter('all');
                     setSearchQuery('');
                   }}
-                  className="mt-3 cursor-pointer rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#1E3A8A] hover:bg-[#F8FAFC]"
+                  className="mt-4 cursor-pointer rounded-lg border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-semibold text-[#1E3A8A] hover:bg-[#F8FAFC]"
                 >
                   {t.resetFilters}
                 </button>
               </div>
             ) : viewMode === 'cards' ? (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {displayedResults.map((result) => (
                   <ResultCard
                     key={result.id}
@@ -528,27 +578,27 @@ export default function App() {
               />
             )}
 
-            {/* Smooth pagination for 100+ / 500+ line lists */}
+            {/* Pagination for large batches */}
             {hasMore && (
-              <div className="flex flex-col items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 sm:flex-row">
-                <span className="text-xs text-[#64748B]">
-                  Displaying{' '}
-                  <strong className="font-mono-code text-[#0F172A]">{displayedResults.length}</strong> of{' '}
-                  <strong className="font-mono-code text-[#0F172A]">{filteredResults.length}</strong>{' '}
+              <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-[#CBD5E1] bg-white px-5 py-4 sm:flex-row">
+                <span className="text-sm text-[#334155]">
+                  Showing{' '}
+                  <strong className="text-[#0F172A] tabular-nums">{displayedResults.length}</strong> of{' '}
+                  <strong className="text-[#0F172A] tabular-nums">{filteredResults.length}</strong>{' '}
                   results
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setVisibleLimit((prev) => prev + PAGE_SIZE)}
-                    className="cursor-pointer rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                    className="cursor-pointer rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
                   >
                     Show {Math.min(PAGE_SIZE, filteredResults.length - visibleLimit)} more
                   </button>
                   <button
                     type="button"
                     onClick={() => setVisibleLimit(filteredResults.length)}
-                    className="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium text-[#1E3A8A] hover:bg-[#EFF6FF]"
+                    className="cursor-pointer rounded-lg px-3.5 py-2 text-sm font-semibold text-[#1E3A8A] hover:bg-[#EFF6FF]"
                   >
                     Show all ({filteredResults.length})
                   </button>
@@ -558,14 +608,14 @@ export default function App() {
           </div>
         )}
 
-        {/* Format Reference Section */}
+        {/* Full Format Reference Section */}
         <div className="mt-10">
           <FormatReference language={language} />
         </div>
       </main>
 
       <footer className="border-t border-[#E2E8F0] bg-white py-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-4 text-xs text-[#64748B] sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-4 text-sm text-[#475569] sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <p>
             <strong className="font-semibold text-[#0F172A]">FileSure</strong> — {t.footerLeft}
           </p>
@@ -575,10 +625,10 @@ export default function App() {
               href={MCA_MASTER_DATA_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 font-medium text-[#1E3A8A] underline-offset-2 hover:underline"
+              className="inline-flex items-center gap-1 font-semibold text-[#1E3A8A] underline-offset-2 hover:underline"
             >
               <span>{t.footerMcaLink}</span>
-              <ExternalLink className="h-3 w-3" />
+              <ExternalLink className="h-3.5 w-3.5" />
             </a>
             .
           </p>

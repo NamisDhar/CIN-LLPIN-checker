@@ -28,29 +28,29 @@ export function SummaryMetrics({
       <button
         type="button"
         onClick={() => onSelectFilter('all')}
-        className={`group flex cursor-pointer flex-col rounded-xl border bg-white p-4 text-left transition-all ${
+        className={`group flex cursor-pointer flex-col rounded-xl border bg-white p-4 text-left transition-all sm:p-5 ${
           activeFilter === 'all'
-            ? 'border-[#1E3A8A] ring-1 ring-[#1E3A8A]/20'
-            : 'border-[#E2E8F0] hover:border-[#CBD5E1]'
+            ? 'border-[#1E3A8A] ring-2 ring-[#1E3A8A]/15'
+            : 'border-[#CBD5E1] hover:border-[#94A3B8]'
         }`}
       >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium tracking-wide text-[#64748B] uppercase">
+          <span className="text-xs font-semibold tracking-wide text-[#475569] uppercase">
             {t.totalChecked}
           </span>
-          <FileText className="h-4 w-4 text-[#64748B] group-hover:text-[#1E3A8A]" />
+          <FileText className="h-4 w-4 text-[#475569] group-hover:text-[#1E3A8A]" />
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="font-mono-code text-2xl font-semibold text-[#0F172A] sm:text-[28px]">
+          <span className="text-2xl font-bold text-[#0F172A] tabular-nums sm:text-3xl">
             {summary.total.toLocaleString('en-IN')}
           </span>
           {summary.duplicateCount > 0 && (
-            <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-medium text-[#B45309]">
+            <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-xs font-semibold text-[#92400E]">
               {summary.duplicateCount} dup
             </span>
           )}
         </div>
-        <span className="mt-1 text-xs text-[#64748B]">
+        <span className="mt-1 text-sm text-[#475569]">
           {validRate}% {t.passedFormatChecks}
         </span>
       </button>
@@ -58,71 +58,71 @@ export function SummaryMetrics({
       <button
         type="button"
         onClick={() => onSelectFilter('valid')}
-        className={`group flex cursor-pointer flex-col rounded-xl border bg-white p-4 text-left transition-all ${
+        className={`group flex cursor-pointer flex-col rounded-xl border bg-white p-4 text-left transition-all sm:p-5 ${
           activeFilter === 'valid'
-            ? 'border-[#059669] ring-1 ring-[#059669]/25'
-            : 'border-[#E2E8F0] hover:border-[#A7F3D0]'
+            ? 'border-[#059669] ring-2 ring-[#059669]/20'
+            : 'border-[#CBD5E1] hover:border-[#6EE7B7]'
         }`}
       >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium tracking-wide text-[#64748B] uppercase">
+          <span className="text-xs font-semibold tracking-wide text-[#475569] uppercase">
             {t.valid}
           </span>
           <CheckCircle2 className="h-4 w-4 text-[#059669]" />
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="font-mono-code text-2xl font-semibold text-[#059669] sm:text-[28px]">
+          <span className="text-2xl font-bold text-[#047857] tabular-nums sm:text-3xl">
             {summary.valid.toLocaleString('en-IN')}
           </span>
         </div>
-        <span className="mt-1 text-xs text-[#64748B]">{t.structurallyCompliant}</span>
+        <span className="mt-1 text-sm text-[#475569]">{t.formatLooksGood}</span>
       </button>
 
       <button
         type="button"
         onClick={() => onSelectFilter('invalid')}
-        className={`group flex cursor-pointer flex-col rounded-xl border bg-white p-4 text-left transition-all ${
+        className={`group flex cursor-pointer flex-col rounded-xl border bg-white p-4 text-left transition-all sm:p-5 ${
           activeFilter === 'invalid'
-            ? 'border-[#DC2626] ring-1 ring-[#DC2626]/25'
-            : 'border-[#E2E8F0] hover:border-[#FECACA]'
+            ? 'border-[#DC2626] ring-2 ring-[#DC2626]/20'
+            : 'border-[#CBD5E1] hover:border-[#FCA5A5]'
         }`}
       >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium tracking-wide text-[#64748B] uppercase">
+          <span className="text-xs font-semibold tracking-wide text-[#475569] uppercase">
             {t.invalid}
           </span>
           <XCircle className="h-4 w-4 text-[#DC2626]" />
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="font-mono-code text-2xl font-semibold text-[#DC2626] sm:text-[28px]">
+          <span className="text-2xl font-bold text-[#B91C1C] tabular-nums sm:text-3xl">
             {summary.invalid.toLocaleString('en-IN')}
           </span>
         </div>
-        <span className="mt-1 text-xs text-[#64748B]">
-          {summary.invalid === 0 ? t.noFormattingErrors : t.needsAttention}
+        <span className="mt-1 text-sm text-[#475569]">
+          {summary.invalid === 0 ? t.noFormattingErrors : t.needsFixing}
         </span>
       </button>
 
-      <div className="flex flex-col rounded-xl border border-[#E2E8F0] bg-white p-4">
+      <div className="flex flex-col rounded-xl border border-[#CBD5E1] bg-white p-4 sm:p-5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium tracking-wide text-[#64748B] uppercase">
+          <span className="text-xs font-semibold tracking-wide text-[#475569] uppercase">
             {t.companiesVsLlps}
           </span>
           <Building2 className="h-4 w-4 text-[#1E3A8A]" />
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="font-mono-code text-2xl font-semibold text-[#0F172A] sm:text-[28px]">
+        <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+          <span className="text-2xl font-bold text-[#0F172A] sm:text-3xl">
             {summary.cinCount.toLocaleString('en-IN')}
           </span>
-          <span className="text-sm font-medium text-[#94A3B8]">/</span>
-          <span className="font-mono-code text-2xl font-semibold text-[#1E3A8A] sm:text-[28px]">
+          <span className="text-base font-medium text-[#64748B]">/</span>
+          <span className="text-2xl font-bold text-[#1E3A8A] sm:text-3xl">
             {summary.llpinCount.toLocaleString('en-IN')}
           </span>
         </div>
-        <span className="mt-1 text-xs text-[#64748B]">
+        <span className="mt-1 text-sm text-[#475569]">
           {summary.unknownCount > 0
-            ? `${summary.unknownCount} ${t.unrecognizedLength}`
-            : `${summary.cinCount} CIN · ${summary.llpinCount} LLPIN`}
+            ? `${summary.unknownCount} ${t.wrongLength}`
+            : `${summary.cinCount} ${t.filterCompany} · ${summary.llpinCount} ${t.filterLlp}`}
         </span>
       </div>
     </section>
